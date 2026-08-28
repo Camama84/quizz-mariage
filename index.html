@@ -15,21 +15,26 @@
     --cream:#f3e9d2;
   }
   *{box-sizing:border-box;}
-  html,body{
-    margin:0;padding:0;height:100%;
+  html{
+    height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-text-size-adjust:100%;
+  }
+  body{
+    margin:0;padding:0;min-height:100%;
     background:radial-gradient(ellipse at center, #1a1a22 0%, #0b0b0f 70%, #000 100%);
     color:var(--cream);
     font-family:Georgia, 'Times New Roman', serif;
-    overflow:hidden;
   }
   #app{
     position:relative;
-    width:100vw;height:100vh;
+    width:100vw;min-height:100vh;min-height:100svh;
     display:flex;align-items:center;justify-content:center;
   }
   .screen{
     display:none;
-    width:100%;height:100%;
+    width:100%;min-height:100%;
     flex-direction:column;
     align-items:center;justify-content:center;
     padding:2vh 4vw;
@@ -208,13 +213,44 @@
     padding:0;background:#000;
   }
   #end-video{
-    width:100vw;height:100vh;object-fit:cover;display:block;
+    width:100vw;height:100vh;height:100svh;object-fit:cover;display:block;
   }
   .end-restart{
     position:absolute;bottom:24px;right:24px;
     opacity:.55;
   }
   .end-restart:hover{opacity:1;}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:700px){
+    .screen{padding:1.2vh 3vw;}
+    #q-screen{padding-top:1vh;}
+    .topbar{gap:8px;margin-bottom:4px;}
+    .timenum{width:26px;font-size:14px;}
+    .film-title{font-size:clamp(16px,4.6vw,22px);margin:2px 0;}
+    .frame{margin-bottom:8px;}
+    .frame::before,.frame::after{height:8px;}
+    .answers{
+      grid-template-columns:1fr;
+      gap:8px;
+      width:94vw;
+    }
+    .answer{padding:10px 14px;font-size:14px;gap:0;}
+    .answer .shape{font-size:1.1em;}
+    .feedback{margin-top:8px;min-height:22px;font-size:14px;}
+    .navrow{margin-top:8px;gap:10px;}
+    .navbtn{padding:7px 16px;font-size:13px;}
+    .reveal-pill{top:8px;left:10px;padding:5px 12px;font-size:12px;}
+    .hint{font-size:11px;padding:0 2vw;}
+  }
+  @media (max-height:640px) and (orientation:landscape){
+    .screen{padding:1vh 3vw;}
+    .frame{margin-bottom:4px;}
+    .film-meta{margin-bottom:4px;}
+    .navrow{margin-top:4px;}
+    .answers{gap:6px;}
+    .answer{padding:6px 12px;font-size:13px;}
+  }
 </style>
 </head>
 <body>
