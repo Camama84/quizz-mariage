@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARIAGE CHLOÉ NATHAN — Le Quiz</title>
+<style>
+  :root{
+    --red:#e21b3c;
+    --blue:#1368ce;
+    --gold:#d89e00;
+    --green:#26890c;
+    --bg:#0b0b0f;
+    --gold-text:#f4c542;
+    --cream:#f3e9d2;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:radial-gradient(ellipse at center, #1a1a22 0%, #0b0b0f 70%, #000 100%);
+    color:var(--cream);
+    font-family:Georgia, 'Times New Roman', serif;
+    overflow:hidden;
+  }
+  #app{
+    position:relative;
+    width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .screen{
+    display:none;
+    width:100%;height:100%;
+    flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:2vh 4vw;
+    animation:fadeIn .5s ease;
+  }
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:scale(.97);}to{opacity:1;transform:scale(1);}}
+
+  /* ---------- Titles / cinematic text ---------- */
+  .kicker{
+    letter-spacing:.4em;
+    font-size:clamp(10px,1.4vw,15px);
+    color:var(--gold-text);
+    text-transform:uppercase;
+    margin-bottom:8px;
+    opacity:.85;
+  }
+  .big-title{
+    font-family:'Impact','Arial Narrow Bold',Georgia,serif;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-size:clamp(28px,6vw,64px);
+    color:var(--gold-text);
+    text-shadow:0 0 18px rgba(226,27,60,.55), 3px 3px 0 #000, -1px -1px 0 #000;
+    text-align:center;
+    margin:0 0 6px 0;
+    line-height:1.05;
+  }
+  .subtitle{
+    font-style:italic;
+    color:var(--cream);
+    opacity:.8;
+    font-size:clamp(13px,1.6vw,18px);
+    text-align:center;
+    margin-bottom:18px;
+  }
+
+  /* ---------- Start screen ---------- */
+  .clapper{font-size:clamp(50px,10vw,90px);margin-bottom:10px;filter:drop-shadow(0 0 20px rgba(216,158,0,.5));}
+  .btn-start{
+    margin-top:26px;
+    background:linear-gradient(180deg,var(--red),#a3132b);
+    color:#fff;border:2px solid var(--gold-text);
+    padding:16px 42px;border-radius:50px;
+    font-family:Georgia,serif;font-size:clamp(16px,2vw,22px);
+    letter-spacing:.08em;text-transform:uppercase;
+    cursor:pointer;box-shadow:0 6px 0 #6e0c1c, 0 10px 20px rgba(0,0,0,.5);
+  }
+  .btn-start:active{transform:translateY(4px);box-shadow:0 2px 0 #6e0c1c;}
+  .hint{margin-top:20px;font-size:13px;opacity:.55;letter-spacing:.05em;}
+
+  /* ---------- Question screen ---------- */
+  #q-screen{justify-content:flex-start;padding-top:1.5vh;}
+  .topbar{
+    width:100%;max-width:1100px;
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:6px;
+  }
+  .scene-tag{
+    font-size:clamp(11px,1.3vw,14px);
+    color:var(--gold-text);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;
+  }
+  .timerbar-wrap{
+    flex:1;height:10px;background:#2a2a33;border-radius:6px;overflow:hidden;
+    border:1px solid #444;
+  }
+  .timerbar{height:100%;width:100%;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .1s linear, background .3s;}
+  .timenum{
+    width:32px;text-align:center;font-weight:bold;color:var(--cream);font-size:16px;
+  }
+
+  .film-title{
+    font-family:'Impact','Arial Narrow Bold',Georgia,serif;
+    text-transform:uppercase;
+    font-size:clamp(22px,3.6vw,40px);
+    color:var(--gold-text);
+    text-shadow:0 0 12px rgba(226,27,60,.5),2px 2px 0 #000;
+    text-align:center;margin:4px 0 2px 0;
+  }
+  .film-meta{
+    display:flex;gap:18px;justify-content:center;flex-wrap:wrap;
+    font-size:clamp(11px,1.3vw,13px);
+    color:var(--cream);opacity:.75;margin-bottom:10px;letter-spacing:.03em;
+  }
+  .film-meta b{color:var(--gold-text);opacity:1;}
+
+  .frame{
+    width:min(96vw,1800px);
+    flex:1 1 auto;
+    min-height:0;
+    background:#000;
+    border:4px solid #3a3a44;
+    border-radius:8px;
+    box-shadow:0 0 0 6px #111, 0 20px 40px rgba(0,0,0,.6);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    position:relative;
+    margin-bottom:14px;
+  }
+  .frame::before,.frame::after{
+    content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#000 0 10px,#222 10px 12px);
+  }
+  .frame::before{top:0;}
+  .frame::after{bottom:0;}
+  .frame img, .frame video{
+    max-width:100%;max-height:100%;object-fit:contain;display:block;
+  }
+
+  .answers{
+    width:min(90vw,1000px);
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;
+    margin-top:6px;
+  }
+  .answer{
+    display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+    padding:14px 18px;border-radius:10px;border:none;cursor:pointer;
+    font-family:Georgia,serif;font-size:clamp(14px,1.8vw,19px);color:#fff;
+    text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.35);
+    transition:transform .1s ease, filter .15s ease;
+    opacity:.97;
+  }
+  .answer:hover{filter:brightness(1.08);}
+  .answer:active{transform:translateY(3px);}
+  .answer .ans-row{display:flex;align-items:center;gap:10px;}
+  .answer .shape{font-size:1.3em;line-height:1;}
+  .answer .ans-note{
+    display:block;font-size:.68em;font-style:italic;opacity:.9;
+    max-height:0;overflow:hidden;transition:max-height .3s ease;
+  }
+  .answer .ans-note.show{max-height:60px;margin-top:2px;}
+  .a0{background:var(--red);}
+  .a1{background:var(--blue);}
+  .a2{background:var(--gold);}
+  .a3{background:var(--green);}
+  .answer.correct{outline:4px solid #fff;box-shadow:0 0 22px 4px rgba(38,137,12,.9);}
+  .answer.wrong{opacity:.4;filter:grayscale(.6);}
+  .answer[disabled]{cursor:default;}
+
+  .feedback{
+    margin-top:14px;min-height:30px;
+    font-size:clamp(14px,2vw,20px);
+    letter-spacing:.03em;
+    text-align:center;
+  }
+  .feedback.good{color:#7CFC7C;}
+  .feedback.bad{color:#ff8a8a;}
+
+  .navrow{
+    margin-top:10px;display:flex;gap:14px;align-items:center;justify-content:center;
+  }
+  .navbtn{
+    background:transparent;border:1px solid var(--gold-text);color:var(--gold-text);
+    padding:8px 20px;border-radius:30px;font-family:Georgia,serif;cursor:pointer;
+    letter-spacing:.06em;font-size:14px;text-transform:uppercase;
+  }
+  .navbtn:disabled{opacity:.3;cursor:default;}
+  .navbtn.primary{background:var(--gold-text);color:#111;font-weight:bold;}
+
+  #content-wrap{
+    display:flex;flex-direction:column;align-items:center;width:100%;
+    flex:1 1 auto;min-height:0;
+  }
+
+  .reveal-pill{
+    position:absolute;top:14px;left:20px;
+    font-size:13px;color:#111;letter-spacing:.05em;font-weight:bold;
+    border:1px solid var(--gold-text);padding:6px 16px;border-radius:20px;
+    background:var(--gold-text);cursor:pointer;font-family:Georgia,serif;
+    text-transform:uppercase;
+  }
+  .reveal-pill:hover{filter:brightness(1.08);}
+  .reveal-pill:disabled{opacity:.35;cursor:default;filter:none;}
+
+  /* ---------- End screen (générique plein écran) ---------- */
+  .end-screen{
+    padding:0;background:#000;
+  }
+  #end-video{
+    width:100vw;height:100vh;object-fit:cover;display:block;
+  }
+  .end-restart{
+    position:absolute;bottom:24px;right:24px;
+    opacity:.55;
+  }
+  .end-restart:hover{opacity:1;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== START SCREEN ===================== -->
+  <section id="start-screen" class="screen active">
+    <div class="clapper">🎬</div>
+    <div class="kicker">Une projection spéciale</div>
+    <h1 class="big-title">Mariage Chloé Nathan</h1>
+    <div class="subtitle">— le grand quiz photos &amp; vidéos du mariage —</div>
+    <button class="btn-start" id="btn-start">Lancer le film</button>
+    <button class="navbtn" id="btn-fullscreen" style="margin-top:16px;">⛶ Plein écran</button>
+    <div class="hint">1‑4 pour répondre · ← → pour naviguer · R pour recommencer · F pour le plein écran</div>
+  </section>
+
+  <!-- ===================== QUESTION SCREEN ===================== -->
+  <section id="q-screen" class="screen">
+    <button class="reveal-pill" id="btn-reveal">Réponse</button>
+    <div class="topbar">
+      <div class="scene-tag" id="scene-tag">SCÈNE 1/14</div>
+      <div class="timerbar-wrap"><div class="timerbar" id="timerbar"></div></div>
+      <div class="timenum" id="timenum">20</div>
+    </div>
+
+    <div id="content-wrap">
+      <div class="film-title" id="film-title">Titre</div>
+      <div class="film-meta" id="film-meta">
+        <span>Genre : <b id="meta-genre">—</b></span>
+        <span>Format : <b id="meta-format">—</b></span>
+        <span>Année de sortie : <b id="meta-year">?????</b></span>
+      </div>
+
+      <div class="frame" id="frame"></div>
+
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="navrow">
+      <button class="navbtn" id="btn-prev">◀ Précédent</button>
+      <button class="navbtn primary" id="btn-next">Suivant ▶</button>
+    </div>
+  </section>
+
+  <!-- ===================== END SCREEN ===================== -->
+  <section id="end-screen" class="screen end-screen">
+    <video id="end-video" playsinline></video>
+    <button class="navbtn primary end-restart" id="btn-restart">Recommencer</button>
+  </section>
+
+</div>
+
+<script>
+(function(){
+
+  // ============ DONNÉES EN DUR ============
+  var QUESTIONS = [
+    {
+      file: "fete votive 2006 009.jpg",
+      type: "image",
+      title: "Chloé a supplié pour commencer son permis à 15 ans, on l'a inscrite à 16 ans. À quel âge a-t-elle passé son permis ?",
+      showMeta: false,
+      answers: ["Pour ses 18 ans", "Pour ses 17 ans", "Pour ses 19 ans", "Pour ses 20 ans"],
+      correct: "Pour ses 18 ans",
+      bgMusic: "la-gitane-20s.mp3",
+      bgMusicVolume: 0.7,
+      bgMusicLoop: false
+    },
+    {
+      file: "chuck.s02e17_12m15-12m42.mp4",
+      type: "video",
+      title: "Chloé est passionnée par la série Chuck qu'elle a regardée plusieurs fois. Dans cet extrait, de quelle saison et quel épisode s'agit-il ?",
+      showMeta: false,
+      timeLimit: 27,
+      answers: ["Saison 4 épisode 3", "Saison 5 épisode 13", "Saison 2 épisode 17", "Saison 1 épisode 5"],
+      correct: "Saison 2 épisode 17"
+    },
+    {
+      file: "2012-11-05 21.42.14.jpg",
+      type: "image",
+      title: "Dans cet épisode de La Petite Sirène, où a été tournée la scène ?",
+      showMeta: false,
+      answers: ["Dans la salle de bain", "Dans le sous-sol de sa cousine Estelle", "Chez Papy Mamy", "Dans le couloir, chez Chloé"],
+      correct: "Chez Papy Mamy",
+      bgMusic: "petite-sirene-15-35s.mp3",
+      bgMusicLoop: false
+    },
+    {
+      file: "2017_0819_151901_002A_from19s_musique_masque.mp4",
+      type: "video",
+      title: "L'espiègle Chloé, toujours première dans les défis a fait la Via ferrata de Venosc. En quelle année cette vidéo a-t-elle été tournée ?",
+      showMeta: false,
+      timeLimit: 30,
+      videoVolume: 0.7,
+      answers: ["2013", "2020", "2017", "2015"],
+      correct: "2017"
+    },
+    {
+      file: "VID_20181030_090054_muet.mp4",
+      type: "video",
+      title: "Sur le volcan actif de l'île de la Réunion, Chloé effectue une chorégraphie. Quel est le titre de cette chanson ?",
+      showMeta: false,
+      answers: ["La virgule se retourne", "C'est n'importe quoi", "J'effectue le DAB", "Trop de Toc, ici je suis tranquille"],
+      correct: "J'effectue le DAB",
+      revealSound: "ytmp3free.cc_mcfly-carlito-jeffectue-le-dab-youtubemp3free.org.mp3",
+      revealVolume: 0.3,
+      revealSoundStart: 8,
+      replayVideoOnReveal: true
+    },
+    {
+      file: "VID-20211209-WA0000_rotated_4-24s.mp4",
+      type: "video",
+      title: "Autodidacte avec son ukulélé, Chloé s'inspire sur YouTube. Quel est le titre de cette chanson ?",
+      showMeta: false,
+      answers: ["Somewhere Over the Rainbow", "Stand by Me", "Stéréo Hearts", "Création de Chloé"],
+      correct: "Stéréo Hearts"
+    },
+    {
+      file: "IMG-20230825-WA0008.jpg",
+      type: "image",
+      title: "Au bout de 2 jours de régime... Lors d'un road trip entre 2 copines fauchées, cette photo illustre surtout quel trait de caractère de la mariée ?",
+      showMeta: false,
+      timeLimit: 30,
+      answers: ["Elle sait négocier n'importe quoi", "Elle ne recule devant aucune privation pour partir à l'aventure", "Les trois à la fois", "Voilà l'effet que lui fait une pizza"],
+      correct: "Les trois à la fois",
+      fixLastCorrect: true,
+      bgMusic: "creep-18-48s.mp3",
+      bgMusicVolume: 0.5,
+      bgMusicLoop: false
+    },
+    {
+      file: "VID-20241030-WA0001.mp4",
+      type: "video",
+      title: "Nathan est toujours partant pour l'aventure. Ici, Shazam n'a pas trouvé, pourtant quel est le titre de la chanson ?",
+      showMeta: false,
+      answers: ["Chanson inventée - concert In&ma", "L'air du vent - Pocahontas", "Libérée délivrée - La reine des neiges", "La Solitude - Barbara"],
+      correct: "Libérée délivrée - La reine des neiges"
+    },
+    {
+      file: "octobre-2006-020_loop20s.mp4",
+      type: "video",
+      title: "Attention, la réponse est dans la vidéo... Quel âge a Chloé sur ce film ?",
+      showMeta: false,
+      answers: ["2 ans", "2 ans et demi", "3 ans", "3 ans et demi"],
+      correct: "3 ans"
+    },
+    {
+      file: "fiancailles_collage.jpg",
+      type: "image",
+      title: "Chloé et Nathan se sont fiancés en quel mois de l'année 2025 ?",
+      showMeta: false,
+      answers: ["Janvier", "Mai", "Août", "C'était en 2024"],
+      correct: "Août",
+      bgMusic: "better-day-7-27s.mp3",
+      bgMusicVolume: 0.4,
+      bgMusicLoop: false
+    },
+    {
+      file: "voyages_collage.jpg",
+      type: "image",
+      title: "Depuis que Chloé et Nathan se connaissent, combien de pays ont-ils visité ensemble ?",
+      showMeta: false,
+      answers: ["2", "1", "3", "4"],
+      correct: "3",
+      bgMusic: "im-a-believer-27-47s.mp3",
+      bgMusicVolume: 0.4,
+      bgMusicLoop: false
+    },
+    {
+      file: "star-wars-yoda-3-23s.mp4",
+      type: "video",
+      title: "Nathan est passionné par Star Wars. Dans cet extrait de l'entraînement de Luke sur Dagobah, quelle est la phrase que va dire Maître Yoda juste après ?",
+      showMeta: false,
+      answers: ["Fais-le, ou ne le fais pas. Il n'y a pas d'essai.", "Un Jedi ne recule jamais devant l'effort.", "La patience est la première arme du Jedi.", "Celui qui doute a déjà perdu."],
+      correct: "Fais-le, ou ne le fais pas. Il n'y a pas d'essai."
+    },
+    {
+      file: "Montage-Alliances-x2.mp4",
+      type: "video",
+      title: "Nathan et Chloé ont fait fabriquer leurs alliances au Japon. Comment se dit « alliances » en japonais ?",
+      showMeta: false,
+      answers: ["結婚指輪 (kekkon yubiwa)", "結婚式 (kekkonshiki)", "花嫁 (hanayome)", "指輪物語 (yubiwa monogatari)"],
+      correct: "結婚指輪 (kekkon yubiwa)",
+      answerNotes: {
+        "結婚指輪 (kekkon yubiwa)": "— littéralement « anneaux de mariage »",
+        "結婚式 (kekkonshiki)": "— cela veut dire « cérémonie de mariage »",
+        "花嫁 (hanayome)": "— cela veut dire « mariée »",
+        "指輪物語 (yubiwa monogatari)": "— c'est... Le Seigneur des Anneaux en japonais 😄"
+      },
+      bgMusic: "feeling-better-24-44s.mp3",
+      bgMusicVolume: 0.4,
+      bgMusicLoop: false
+    },
+    {
+      file: "seigneur-des-anneaux-x2.mp4",
+      type: "video",
+      title: "Chloé et Nathan viennent de sceller leur union avec deux anneaux. Un anneau qui unit deux êtres libres — l'exact contraire de celui auquel Nathan pensait forcément. Quelle inscription porte l'Anneau Unique ?",
+      showMeta: false,
+      answers: ["Un anneau pour les gouverner tous", "Un pour la vie, un pour toujours", "Ce qui est à moi est à toi", "In Sauron we trust"],
+      correct: "Un anneau pour les gouverner tous",
+      finaleMusic: "chevaliers-de-sangreal-from25s.mp3"
+    }
+  ];
+
+  var TIME_LIMIT = 20; // secondes par question
+  var SHAPES = ["A","B","C","D"];
+  var INTRO_MUSIC = { bgMusic: "mano negra out of time man.mp3", bgMusicVolume: 0.7 };
+
+  // construit les réponses mélangées et l'index de la bonne réponse
+  function shuffleArr(arr){
+    for(var i=arr.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = arr[i]; arr[i]=arr[j]; arr[j]=t;
+    }
+    return arr;
+  }
+  function setupQuestion(q){
+    var opts = q.answers ? q.answers.slice() : q.choices.map(String);
+    var correctVal = (q.correct !== undefined) ? q.correct : String(q.year);
+    if(q.fixLastCorrect){
+      var others = shuffleArr(opts.filter(function(o){ return o !== correctVal; }));
+      opts = others.concat([correctVal]);
+    } else {
+      shuffleArr(opts);
+    }
+    q._options = opts;
+    q._correctIndex = opts.indexOf(correctVal);
+    q._correctVal = correctVal;
+  }
+  QUESTIONS.forEach(setupQuestion);
+
+  var state = {
+    current: 0,
+    answers: QUESTIONS.map(function(){return null;}), // null = pas répondu, -1 = temps écoulé, sinon index choisi
+    timer: null,
+    timeLimit: TIME_LIMIT,
+    timeLeft: TIME_LIMIT
+  };
+
+  // ---------- DOM refs ----------
+  var startScreen = document.getElementById('start-screen');
+  var qScreen = document.getElementById('q-screen');
+  var endScreen = document.getElementById('end-screen');
+  var btnStart = document.getElementById('btn-start');
+  var btnFullscreen = document.getElementById('btn-fullscreen');
+  var btnPrev = document.getElementById('btn-prev');
+  var btnNext = document.getElementById('btn-next');
+  var btnRestart = document.getElementById('btn-restart');
+  var sceneTag = document.getElementById('scene-tag');
+  var timerbar = document.getElementById('timerbar');
+  var timenum = document.getElementById('timenum');
+  var filmTitle = document.getElementById('film-title');
+  var filmMeta = document.getElementById('film-meta');
+  var metaGenre = document.getElementById('meta-genre');
+  var metaFormat = document.getElementById('meta-format');
+  var metaYear = document.getElementById('meta-year');
+  var frame = document.getElementById('frame');
+  var answersEl = document.getElementById('answers');
+  var feedback = document.getElementById('feedback');
+  var btnReveal = document.getElementById('btn-reveal');
+  var contentWrap = document.getElementById('content-wrap');
+  var endVideo = document.getElementById('end-video');
+  var END_VIDEO_FILE = "Generique-Chloe-Nathan.mp4";
+
+  function showScreen(el){
+    [startScreen, qScreen, endScreen].forEach(function(s){s.classList.remove('active');});
+    el.classList.add('active');
+  }
+
+  // ---------- Audio (bips synthétisés, aucun fichier externe) ----------
+  var actx = null;
+  function beep(freq, dur, type){
+    try{
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = actx.createOscillator();
+      var gain = actx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, actx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      osc.connect(gain).connect(actx.destination);
+      osc.start();
+      osc.stop(actx.currentTime + dur);
+    }catch(e){/* audio non disponible, tant pis */}
+  }
+  function tickSound(){ beep(880, 0.06, 'square'); }
+  function goodSound(){ beep(660,0.12,'sine'); setTimeout(function(){beep(880,0.18,'sine');},110); }
+  function badSound(){ beep(220,0.25,'sawtooth'); }
+
+
+  // ---------- Timer ----------
+  function stopTimer(){
+    if(state.timer){ clearInterval(state.timer); state.timer = null; }
+  }
+  function startTimer(){
+    stopTimer();
+    state.timeLimit = QUESTIONS[state.current].timeLimit || TIME_LIMIT;
+    state.timeLeft = state.timeLimit;
+    updateTimerUI();
+    state.timer = setInterval(function(){
+      state.timeLeft -= 0.1;
+      if(state.timeLeft <= 0){
+        state.timeLeft = 0;
+        updateTimerUI();
+        stopTimer();
+        onTimeUp();
+        return;
+      }
+      if(Math.floor(state.timeLeft*10)%10===0 && state.timeLeft<=5 && state.timeLeft>0){
+        tickSound();
+      }
+      updateTimerUI();
+    }, 100);
+  }
+  function updateTimerUI(){
+    var pct = Math.max(0, (state.timeLeft/state.timeLimit)*100);
+    timerbar.style.width = pct + "%";
+    timenum.textContent = Math.ceil(state.timeLeft);
+    if(pct > 55){ timerbar.style.background = "linear-gradient(90deg,var(--green),var(--gold))"; }
+    else if(pct > 25){ timerbar.style.background = "linear-gradient(90deg,var(--gold),#d97a00)"; }
+    else { timerbar.style.background = "linear-gradient(90deg,var(--red),#8a0f22)"; }
+  }
+  function onTimeUp(){
+    // le temps est écoulé mais on n'affiche plus la réponse automatiquement :
+    // il faut cliquer sur le bouton "Réponse" (ou choisir une réponse) pour la révéler.
+    stopBgMusic(); // silence dès la fin du temps imparti
+  }
+  function forceReveal(){
+    if(state.answers[state.current] !== null) return; // déjà répondu
+    stopTimer();
+    state.answers[state.current] = -1;
+    revealAnswer(-1);
+  }
+
+  // ---------- Rendu média ----------
+  function encodePath(name){
+    return encodeURIComponent(name);
+  }
+  var revealAudio = null;
+  var bgAudio = null;
+  function fadeAudioTo(audioEl, targetVol, durationMs, onDone){
+    if(!audioEl){ if(onDone) onDone(); return; }
+    var startVol = audioEl.volume;
+    var startTs = null;
+    function step(ts){
+      if(startTs === null) startTs = ts;
+      var t = Math.min(1, (ts - startTs) / durationMs);
+      audioEl.volume = startVol + (targetVol - startVol) * t;
+      if(t < 1){ requestAnimationFrame(step); } else if(onDone){ onDone(); }
+    }
+    requestAnimationFrame(step);
+  }
+  var finaleAudio = null;
+  function stopBgMusic(){
+    if(bgAudio){
+      var toStop = bgAudio;
+      bgAudio = null;
+      fadeAudioTo(toStop, 0, 1000, function(){ try{ toStop.pause(); }catch(e){} }); // fondu de sortie 1s
+    }
+  }
+  function pauseCurrentMedia(){
+    var vid = frame.querySelector('video');
+    if(vid){ try{ vid.pause(); }catch(e){} }
+    if(revealAudio){ try{ revealAudio.pause(); }catch(e){} }
+    stopBgMusic();
+  }
+  function stopFinaleAudio(){
+    if(finaleAudio){ try{ finaleAudio.pause(); }catch(e){} finaleAudio = null; }
+  }
+  function playFinaleMusic(q){
+    if(!q.finaleMusic || finaleAudio) return; // déjà lancée, ne pas relancer
+    try{
+      finaleAudio = new Audio(encodePath(q.finaleMusic));
+      var targetVol = (q.finaleMusicVolume !== undefined) ? q.finaleMusicVolume : 1;
+      finaleAudio.volume = 0;
+      finaleAudio.play().catch(function(){ /* lecture auto bloquée */ });
+      fadeAudioTo(finaleAudio, targetVol, 1000); // fondu d'entrée 1s
+    }catch(e){}
+  }
+  function playBgMusic(q){
+    if(!q.bgMusic) return;
+    try{
+      bgAudio = new Audio(encodePath(q.bgMusic));
+      bgAudio.loop = (q.bgMusicLoop !== undefined) ? q.bgMusicLoop : true;
+      var targetVol = (q.bgMusicVolume !== undefined) ? q.bgMusicVolume : 1;
+      bgAudio.volume = 0;
+      bgAudio.play().catch(function(){ /* lecture auto bloquée */ });
+      fadeAudioTo(bgAudio, targetVol, 1000); // fondu d'entrée 1s
+    }catch(e){}
+  }
+  function playRevealSound(q){
+    if(!q.revealSound) return;
+    try{
+      if(revealAudio){ revealAudio.pause(); }
+      revealAudio = new Audio(encodePath(q.revealSound));
+      revealAudio.volume = (q.revealVolume !== undefined) ? q.revealVolume : 1;
+      var startAt = q.revealSoundStart || 0;
+      if(startAt > 0){
+        revealAudio.addEventListener('loadedmetadata', function(){
+          try{ revealAudio.currentTime = startAt; }catch(e){}
+        }, {once:true});
+      }
+      revealAudio.play().catch(function(){ /* lecture auto bloquée */ });
+    }catch(e){}
+  }
+  function buildMedia(q, autoplay){
+    frame.innerHTML = "";
+    if(q.type === "image"){
+      var img = document.createElement('img');
+      img.src = encodePath(q.file);
+      img.alt = q.title;
+      frame.appendChild(img);
+    } else {
+      var vid = document.createElement('video');
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.volume = (q.videoVolume !== undefined) ? q.videoVolume : 1;
+      vid.src = encodePath(q.file);
+      frame.appendChild(vid);
+      if(autoplay){
+        vid.play().catch(function(){ /* lecture auto bloquée : l'utilisateur pourra cliquer play */ });
+      }
+    }
+  }
+
+  // ---------- Rendu du contenu ----------
+  function showContent(i, autoplay){
+    state.current = i;
+    var q = QUESTIONS[i];
+    var answered = state.answers[i];
+
+    sceneTag.textContent = "SCÈNE " + (i+1) + "/" + QUESTIONS.length;
+    filmTitle.textContent = "« " + q.title + " »";
+    if(q.showMeta === false){
+      filmMeta.style.display = "none";
+    } else {
+      filmMeta.style.display = "flex";
+      metaGenre.textContent = q.genre;
+      metaFormat.textContent = (q.type === "image") ? "Photographie" : "Vidéo";
+      metaYear.textContent = (answered !== null) ? q._correctVal : "?????";
+    }
+
+    buildMedia(q, autoplay && answered === null);
+    if(autoplay && answered === null){ playBgMusic(q); playFinaleMusic(q); }
+
+    // réponses
+    answersEl.innerHTML = "";
+    q._options.forEach(function(label, idx){
+      var btn = document.createElement('button');
+      btn.className = "answer a" + idx;
+      btn.innerHTML = '<span class="ans-row"><span class="shape">'+SHAPES[idx]+'</span><span>'+label+'</span></span><span class="ans-note" data-note></span>';
+      btn.setAttribute('data-idx', idx);
+      btn.addEventListener('click', function(){ selectAnswer(idx); });
+      answersEl.appendChild(btn);
+    });
+
+    feedback.textContent = "";
+    feedback.className = "feedback";
+
+    if(answered === null){
+      startTimer();
+      btnNext.disabled = false; // on peut passer manuellement (comptera comme temps écoulé)
+      btnReveal.style.display = "inline-block";
+      btnReveal.disabled = false;
+    } else {
+      stopTimer();
+      btnReveal.style.display = "none";
+      revealAnswer(answered);
+    }
+
+    btnPrev.disabled = (i === 0);
+    btnNext.textContent = (i === QUESTIONS.length - 1) ? "Voir le générique ▶" : "Suivant ▶";
+  }
+
+  // ---------- Rendu question ----------
+  function renderQuestion(i){
+    state.current = i;
+    stopTimer();
+    pauseCurrentMedia();
+    showContent(i, true);
+  }
+
+  function selectAnswer(idx){
+    if(state.answers[state.current] !== null) return; // déjà répondu
+    stopTimer();
+    state.answers[state.current] = idx;
+    revealAnswer(idx);
+  }
+
+  function revealAnswer(selectedIdx){
+    var q = QUESTIONS[state.current];
+    btnReveal.style.display = "none";
+    stopBgMusic(); // silence pendant la révélation de la réponse
+    var buttons = answersEl.querySelectorAll('.answer');
+    buttons.forEach(function(btn){
+      var idx = parseInt(btn.getAttribute('data-idx'), 10);
+      btn.disabled = true;
+      if(idx === q._correctIndex){
+        btn.classList.add('correct');
+      } else if(idx === selectedIdx){
+        btn.classList.add('wrong');
+      } else {
+        btn.style.opacity = .55;
+      }
+      if(q.answerNotes){
+        var label = q._options[idx];
+        var note = q.answerNotes[label];
+        if(note){
+          var noteEl = btn.querySelector('[data-note]');
+          noteEl.textContent = note;
+          noteEl.classList.add('show');
+        }
+      }
+    });
+    if(q.showMeta !== false){ metaYear.textContent = q._correctVal; }
+    playRevealSound(q);
+    if(q.replayVideoOnReveal){
+      var revealVid = frame.querySelector('video');
+      if(revealVid){
+        try{ revealVid.currentTime = 0; revealVid.play().catch(function(){}); }catch(e){}
+      }
+    }
+
+    if(selectedIdx === -1){
+      feedback.textContent = "⏱ Temps écoulé ! La bonne réponse était : " + q._correctVal + ".";
+      feedback.classList.add('bad');
+      badSound();
+    } else if(selectedIdx === q._correctIndex){
+      feedback.textContent = "✔ Exact ! C'était bien : " + q._correctVal + ".";
+      feedback.classList.add('good');
+      goodSound();
+    } else {
+      feedback.textContent = "✘ Raté... c'était : " + q._correctVal + ".";
+      feedback.classList.add('bad');
+      badSound();
+    }
+  }
+
+  // ---------- Navigation ----------
+  function goNext(){
+    if(state.current === QUESTIONS.length - 1){
+      // si pas encore répondu, on force le temps écoulé avant de voir le générique
+      if(state.answers[state.current] === null){
+        stopTimer();
+        state.answers[state.current] = -1;
+      }
+      showEnd();
+      return;
+    }
+    if(state.answers[state.current] === null){
+      stopTimer();
+      state.answers[state.current] = -1;
+    }
+    renderQuestion(state.current + 1);
+  }
+  function goPrev(){
+    if(state.current === 0) return;
+    if(state.current === QUESTIONS.length - 1){ stopFinaleAudio(); }
+    renderQuestion(state.current - 1);
+  }
+
+  function showEnd(){
+    stopTimer();
+    pauseCurrentMedia(); // coupe la vidéo/son de la question en cours, sans toucher à finaleAudio
+    showScreen(endScreen);
+    endVideo.src = encodePath(END_VIDEO_FILE);
+    endVideo.currentTime = 0;
+    endVideo.play().catch(function(){ /* lecture auto bloquée */ });
+  }
+
+  function restart(){
+    stopTimer();
+    pauseCurrentMedia();
+    stopFinaleAudio();
+    state.current = 0;
+    state.answers = QUESTIONS.map(function(){return null;});
+    // re-mélange les options pour chaque question
+    QUESTIONS.forEach(setupQuestion);
+    showScreen(startScreen);
+    playBgMusic(INTRO_MUSIC);
+  }
+
+  function startQuiz(){
+    // fondu de sortie 1s sur la musique d'intro, sans bloquer la transition
+    var introAudio = bgAudio;
+    bgAudio = null;
+    if(introAudio){
+      fadeAudioTo(introAudio, 0, 1000, function(){ try{ introAudio.pause(); }catch(e){} });
+    }
+    showScreen(qScreen);
+    renderQuestion(0);
+  }
+
+  // ---------- Événements ----------
+  function toggleFullscreen(){
+    if(!document.fullscreenElement){
+      document.documentElement.requestFullscreen().catch(function(){});
+    } else {
+      document.exitFullscreen().catch(function(){});
+    }
+  }
+  btnFullscreen.addEventListener('click', toggleFullscreen);
+  btnStart.addEventListener('click', startQuiz);
+  btnNext.addEventListener('click', goNext);
+  btnPrev.addEventListener('click', goPrev);
+  btnRestart.addEventListener('click', restart);
+  btnReveal.addEventListener('click', forceReveal);
+
+  document.addEventListener('keydown', function(e){
+    var key = e.key;
+    if(key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey){
+      toggleFullscreen();
+      return;
+    }
+    if(startScreen.classList.contains('active')){
+      if(key === 'Enter' || key === ' '){
+        e.preventDefault();
+        startQuiz();
+      }
+      return;
+    }
+    if(endScreen.classList.contains('active')){
+      if(key.toLowerCase() === 'r' || key === 'Enter'){
+        restart();
+      }
+      return;
+    }
+    if(qScreen.classList.contains('active')){
+      if(['1','2','3','4'].indexOf(key) !== -1){
+        selectAnswer(parseInt(key,10) - 1);
+      } else if(key === 'ArrowRight' || key.toLowerCase()==='n'){
+        goNext();
+      } else if(key === 'ArrowLeft' || key.toLowerCase()==='p'){
+        goPrev();
+      } else if(key.toLowerCase() === 'r'){
+        restart();
+      }
+    }
+  });
+
+  // ---------- Musique d'intro (écran de titre) ----------
+  playBgMusic(INTRO_MUSIC);
+  // si la lecture auto est bloquée par le navigateur, on la relance dès la première interaction
+  function resumeIntroMusicOnce(){
+    if(startScreen.classList.contains('active') && bgAudio && bgAudio.paused){
+      bgAudio.play().catch(function(){});
+    }
+    document.removeEventListener('click', resumeIntroMusicOnce);
+    document.removeEventListener('keydown', resumeIntroMusicOnce);
+  }
+  document.addEventListener('click', resumeIntroMusicOnce);
+  document.addEventListener('keydown', resumeIntroMusicOnce);
+
+})();
+</script>
+</body>
+</html>
